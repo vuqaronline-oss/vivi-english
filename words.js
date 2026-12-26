@@ -23,7 +23,7 @@ window.VIVI_WORDS = [
 {w:"Book",p:"/bʊk/",m:"Kitab",e:"This is my book.",c:"Education"},
 {w:"Pen",p:"/pen/",m:"Qələm",e:"I have a pen.",c:"Education"},
 {w:"Pencil",p:"/ˈpensəl/",m:"Karandaş",e:"My pencil is blue.",c:"Education"},
-{w:"English",p:"/ˈɪŋɡlɪʃ/",m:"İngilis dili",e:"I learn English.",c:"Education"}
+{w:"English",p:"/ˈɪŋɡlɪʃ/",m:"İngilis dili",e:"I learn English.",c:"Education"},
 
 {w:"Water",p:"/ˈwɔːtər/",m:"Su",e:"I drink water.",c:"A1"},
 {w:"Food",p:"/fuːd/",m:"Yemək",e:"I like food.",c:"A1"},
