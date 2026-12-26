@@ -5,31 +5,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ViVİ English</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6ff;color:#20243a}
-header{background:#6558dc;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:32px}
-header p{margin:7px 0 0}
-main{max-width:850px;margin:auto;padding:16px}
-.profile,.panel{background:white;border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #0000000c}
-.profile{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.xp{color:#6558dc;font-weight:bold}
-h2{margin-top:5px}
-.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.menu button{padding:20px 8px;border:0;border-radius:14px;background:white;font-size:17px;font-weight:bold;color:#39345f;box-shadow:0 3px 10px #0000000c}
-button{cursor:pointer}
-.menu button:active{background:#e8e5ff}
-.action{background:#6558dc;color:white;border:0;border-radius:10px;padding:12px 17px;margin:5px 3px;font-size:15px}
-.secondary{background:#e9e7ff;color:#5146bd}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;margin:8px 0;font-size:16px}
-.option{display:block;width:100%;text-align:left;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px;background:#fafaff;font-size:16px}
-.option:hover{background:#eeecff}
-.word{border-bottom:1px solid #eee;padding:12px 0}
-.word strong{font-size:18px}
-.small{color:#777;font-size:13px}
-.hidden{display:none}
-#feedback{font-weight:bold;margin:12px 0}
-footer{text-align:center;padding:20px;color:#888;font-size:13px}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(145deg,#f0edff,#eaf5ff);
+  color: #29264a;
+}
+
+header {
+  background: linear-gradient(120deg,#6558dc,#9278f5);
+  color: white;
+  padding: 28px 18px 35px;
+  text-align: center;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 8px 25px #6558dc35;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 38px;
+  letter-spacing: 2px;
+}
+
+header p {
+  margin: 8px 0 0;
+  opacity: .9;
+}
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 18px;
+}
+
+.profile {
+  background: white;
+  border-radius: 20px;
+  padding: 19px;
+  margin: -4px 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 5px 20px #39316b12;
+}
+
+.xp {
+  color: #e49a22;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.panel {
+  background: white;
+  border-radius: 22px;
+  padding: 21px;
+  margin-bottom: 17px;
+  box-shadow: 0 5px 20px #39316b10;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+
+.menu button {
+  min-height: 105px;
+  border: 2px solid #eeeaff;
+  border-radius: 20px;
+  background: white;
+  color: #5145b5;
+  font-size: 17px;
+  font-weight: bold;
+  box-shadow: 0 5px 12px #39316b0c;
+  transition: .2s;
+}
+
+.menu button:active {
+  transform: scale(.96);
+  background: #eeeaff;
+}
+
+button {
+  cursor: pointer;
+}
+
+.action {
+  background: linear-gradient(120deg,#6558dc,#8874f0);
+  color: white;
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 19px;
+  margin: 6px 3px;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 4px 12px #6558dc30;
+}
+
+.secondary {
+  background: #eeebff;
+  color: #5145b5;
+  box-shadow: none;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  margin: 9px 0;
+  border: 2px solid #e9e6fa;
+  border-radius: 13px;
+  background: #faf9ff;
+  font-size: 16px;
+  color: #29264a;
+}
+
+.option:hover {
+  background: #eeeaff;
+  border-color: #9b8cf0;
+}
+
+.word {
+  border-bottom: 1px solid #eee;
+  padding: 15px 0;
+  line-height: 1.7;
+}
+
+.word strong {
+  font-size: 19px;
+  color: #5145b5;
+}
+
+.small {
+  color: #888;
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid #e6e2f5;
+  border-radius: 12px;
+  margin: 9px 0;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #8270e8;
+}
+
+.hidden {
+  display: none;
+}
+
+#feedback {
+  font-weight: bold;
+  margin: 14px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #888;
+  font-size: 13px;
+}
+
+@media(max-width:380px) {
+  .menu button {
+    font-size: 15px;
+    min-height: 90px;
+  }
+}
+
 </style>
 </head>
 <body>
