@@ -141,7 +141,11 @@ const words=[
 {w:"Small",p:"/smɔːl/",m:"Kiçik",e:"I have a small bag."},
 {w:"Happy",p:"/ˈhæpi/",m:"Xoşbəxt",e:"I am happy today."}
 ];
-words.splice(0, words.length, ...window.VIVI_WORDS);
+if (window.VIVI_WORDS) {
+  words.splice(0, words.length, ...window.VIVI_WORDS);
+} else {
+  alert("words.js yüklənmədi");
+}
 let xp=Number(localStorage.getItem("viviXP")||0);
 let done=Number(localStorage.getItem("viviDone")||0);
 let learned=Number(localStorage.getItem("viviLearned")||0);
