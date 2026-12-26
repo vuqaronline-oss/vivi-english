@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,119 +7,232 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f4f7ff;
- color:#25345a;
+ margin:0;background:#f4f5ff;color:#26345a;
+ font-family:Arial,sans-serif
 }
 header{
- background:#6558d9;
- color:white;
- padding:22px;
- text-align:center;
+ background:#6558d9;color:white;text-align:center;
+ padding:22px
 }
 header h1{margin:0;font-size:34px}
-header p{margin:8px 0 0}
-main{max-width:850px;margin:auto;padding:20px}
-.profile{
- background:white;padding:20px;border-radius:18px;
- display:flex;justify-content:space-between;
- align-items:center;box-shadow:0 3px 12px #ddd;
+header p{margin-bottom:0}
+main{max-width:750px;margin:auto;padding:18px}
+.profile,.panel{
+ background:white;padding:18px;border-radius:17px;
+ margin-bottom:17px;box-shadow:0 3px 12px #e5e5ee
 }
+.profile{display:flex;justify-content:space-between}
 .level{color:#6558d9;font-weight:bold}
-.progress{
- height:12px;background:#e5e5f5;border-radius:20px;
- margin-top:12px;overflow:hidden
+h2{font-size:22px}
+.word{
+ background:#f7f6ff;padding:15px;
+ border-radius:13px;margin:12px 0;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px
 }
-.progress div{width:25%;height:100%;background:#6558d9}
-h2{margin-top:30px}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:14px;
-}
-.lesson{
- background:white;padding:22px 12px;border-radius:18px;
- text-align:center;cursor:pointer;
- border:2px solid transparent;
- box-shadow:0 3px 10px #e2e2ee;
-}
-.lesson:hover{border-color:#6558d9}
-.lesson .emoji{font-size:34px}
-.lesson h3{margin:10px 0 5px}
-.lesson p{font-size:13px;color:#777}
+.word strong{font-size:19px;color:#5548c9}
+.word small{display:block;color:#777;margin-top:5px}
 button{
  background:#6558d9;color:white;border:0;
- border-radius:12px;padding:13px 22px;
- font-size:16px;cursor:pointer;
+ border-radius:11px;padding:12px 17px;
+ font-size:15px;cursor:pointer
 }
-#message{
- background:white;padding:20px;border-radius:16px;
- margin-top:20px;display:none;
+button:disabled{opacity:.5}
+.sound{padding:9px 12px;font-size:20px}
+.mainbtn{width:100%;margin-top:15px}
+#quiz,#result{display:none}
+.option{
+ display:block;width:100%;margin:10px 0;
+ background:#f0efff;color:#30365b;text-align:left
 }
-footer{text-align:center;padding:25px;color:#888}
-@media(max-width:450px){
- main{padding:14px}
- .profile{padding:15px}
+.option:hover{background:#dedaff}
+#feedback{font-weight:bold;margin-top:12px}
+.progress{
+ height:10px;background:#e5e5ef;border-radius:10px;
+ overflow:hidden;margin:12px 0
 }
+#bar{height:100%;width:0;background:#6558d9}
+footer{text-align:center;padding:20px;color:#888}
 </style>
 </head>
 <body>
+
 <header>
 <h1>ViVİ 🌍</h1>
 <p>Your English Adventure Starts Here!</p>
 </header>
+
 <main>
 <div class="profile">
 <div>
 <strong>Welcome, Learner!</strong>
 <p class="level">LEVEL A1 - Beginner</p>
 </div>
-<div>⭐ <span id="xp">0</span> XP</div>
+<div>⭐ <strong id="xp">0</strong> XP</div>
 </div>
-<h2>Your Progress</h2>
-<div class="progress"><div></div></div>
-<h2>Choose Your Mission</h2>
-<div class="grid">
-<div class="lesson" onclick="openLesson('Vocabulary')">
-<div class="emoji">📚</div>
-<h3>Vocabulary</h3><p>Learn new words</p>
-</div>
-<div class="lesson" onclick="openLesson('Listening')">
-<div class="emoji">🎧</div>
-<h3>Listening</h3><p>Train your ears</p>
-</div>
-<div class="lesson" onclick="openLesson('Speaking')">
-<div class="emoji">🎤</div>
-<h3>Speaking</h3><p>Speak English</p>
-</div>
-<div class="lesson" onclick="openLesson('Grammar')">
-<div class="emoji">✏️</div>
-<h3>Grammar</h3><p>Build sentences</p>
-</div>
-<div class="lesson" onclick="openLesson('Reading')">
-<div class="emoji">📖</div>
-<h3>Reading</h3><p>Read stories</p>
-</div>
-<div class="lesson" onclick="openLesson('Writing')">
-<div class="emoji">⌨️</div>
-<h3>Writing</h3><p>Write in English</p>
-</div>
-</div>
-<div id="message">
-<h2 id="lessonTitle"></h2>
-<p>Welcome to your mission!</p>
-<button onclick="closeLesson()">Back</button>
-</div>
+
+<section class="panel" id="home">
+<h2>📚 Vocabulary — A1</h2>
+<p>Learn these 10 English words. Listen to their pronunciation and read the examples.</p>
+
+<div id="words"></div>
+
+<button class="mainbtn" onclick="startQuiz()">
+I have learned! Start the test
+</button>
+</section>
+
+<section class="panel" id="quiz">
+<h2>🧠 Vocabulary Test</h2>
+<div id="counter"></div>
+<div class="progress"><div id="bar"></div></div>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div id="feedback"></div>
+<button id="next" class="mainbtn" onclick="nextQuestion()" style="display:none">Next question →</button>
+</section>
+
+<section class="panel" id="result">
+<h2>🏆 Mission completed!</h2>
+<h3 id="score"></h3>
+<p id="message"></p>
+<button class="mainbtn" onclick="restart()">Try again</button>
+<button class="mainbtn" onclick="location.reload()">Back to home</button>
+</section>
 </main>
+
 <footer>ViVİ © English Learning Adventure</footer>
+
 <script>
-function openLesson(name){
- document.getElementById('message').style.display='block';
- document.getElementById('lessonTitle').innerText=name;
- document.getElementById('message').scrollIntoView({behavior:'smooth'});
+const words=[
+{en:"History",ipa:"/ˈhɪstəri/",az:"Tarix",ex:"I love history."},
+{en:"Teacher",ipa:"/ˈtiːtʃər/",az:"Müəllim",ex:"My father is a teacher."},
+{en:"Student",ipa:"/ˈstuːdənt/",az:"Şagird, tələbə",ex:"She is a student."},
+{en:"Book",ipa:"/bʊk/",az:"Kitab",ex:"This is my book."},
+{en:"School",ipa:"/skuːl/",az:"Məktəb",ex:"I go to school."},
+{en:"Learn",ipa:"/lɜːrn/",az:"Öyrənmək",ex:"I learn English."},
+{en:"Friend",ipa:"/frend/",az:"Dost",ex:"He is my friend."},
+{en:"Country",ipa:"/ˈkʌntri/",az:"Ölkə",ex:"Azerbaijan is my country."},
+{en:"Family",ipa:"/ˈfæməli/",az:"Ailə",ex:"I love my family."},
+{en:"History",ipa:"/ˈhɪstəri/",az:"Tarix",ex:"History is interesting."}
+];
+
+let xp=Number(localStorage.getItem("viviXP")||0);
+document.getElementById("xp").textContent=xp;
+
+const list=document.getElementById("words");
+
+words.forEach((w,i)=>{
+ list.innerHTML+=`
+ <div class="word">
+ <div>
+ <strong>${i+1}. ${w.en}</strong>
+ <small>${w.ipa} · ${w.az}</small>
+ <small>Example: ${w.ex}</small>
+ </div>
+ <button class="sound" onclick="speak('${w.en}')">🔊</button>
+ </div>`;
+});
+
+function speak(word){
+ if(!window.speechSynthesis){
+ alert("Audio is not supported in this browser.");
+ return;
+ }
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(word);
+ utterance.lang="en-US";
+ utterance.rate=0.85;
+ speechSynthesis.speak(utterance);
 }
-function closeLesson(){
- document.getElementById('message').style.display='none';
+
+let questions=[];
+let current=0;
+let score=0;
+let answered=false;
+
+function startQuiz(){
+ questions=words.map((w,i)=>{
+ let wrong=words.filter((x,j)=>j!==i);
+ wrong.sort(()=>Math.random()-.5);
+ let options=[w.az,wrong[0].az,wrong[1].az,wrong[2].az];
+ options.sort(()=>Math.random()-.5);
+ return {word:w,options};
+ });
+ current=0;
+ score=0;
+ document.getElementById("home").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("quiz").style.display="block";
+ showQuestion();
+}
+
+function showQuestion(){
+ answered=false;
+ let q=questions[current];
+ document.getElementById("counter").textContent=
+ "Question "+(current+1)+" / 10";
+ document.getElementById("bar").style.width=
+ (current*10)+"%";
+ document.getElementById("question").textContent=
+ "What does '"+q.word.en+"' mean?";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").style.display="none";
+ let area=document.getElementById("options");
+ area.innerHTML="";
+ q.options.forEach(option=>{
+ let b=document.createElement("button");
+ b.className="option";
+ b.textContent=option;
+ b.onclick=()=>checkAnswer(option);
+ area.appendChild(b);
+ });
+}
+
+function checkAnswer(answer){
+ if(answered)return;
+ answered=true;
+ let correct=questions[current].word.az;
+ if(answer===correct){
+ score++;
+ document.getElementById("feedback").textContent="Correct! ⭐";
+ document.getElementById("feedback").style.color="green";
+ }else{
+ document.getElementById("feedback").textContent=
+ "Not quite! Correct answer: "+correct;
+ document.getElementById("feedback").style.color="#d44";
+ }
+ document.getElementById("next").style.display="block";
+ document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+}
+
+function nextQuestion(){
+ current++;
+ if(current<10){
+ showQuestion();
+ }else{
+ finish();
+ }
+}
+
+function finish(){
+ document.getElementById("quiz").style.display="none";
+ document.getElementById("result").style.display="block";
+ document.getElementById("bar").style.width="100%";
+ let earned=score*10;
+ xp+=earned;
+ localStorage.setItem("viviXP",xp);
+ document.getElementById("xp").textContent=xp;
+ document.getElementById("score").textContent=
+ "Your score: "+score+" / 10";
+ document.getElementById("message").textContent=
+ "You earned "+earned+" XP! "+
+ (score>=8?"Excellent work!":"Keep learning and try again!");
+}
+
+function restart(){
+ document.getElementById("result").style.display="none";
+ document.getElementById("home").style.display="block";
 }
 </script>
 </body>
