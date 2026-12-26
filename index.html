@@ -1,12 +1,127 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ViVİ - English Learning Game</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViVİ - English Learning</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f7ff;
+ color:#25345a;
+}
+header{
+ background:#6558d9;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+header h1{margin:0;font-size:34px}
+header p{margin:8px 0 0}
+main{max-width:850px;margin:auto;padding:20px}
+.profile{
+ background:white;padding:20px;border-radius:18px;
+ display:flex;justify-content:space-between;
+ align-items:center;box-shadow:0 3px 12px #ddd;
+}
+.level{color:#6558d9;font-weight:bold}
+.progress{
+ height:12px;background:#e5e5f5;border-radius:20px;
+ margin-top:12px;overflow:hidden
+}
+.progress div{width:25%;height:100%;background:#6558d9}
+h2{margin-top:30px}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.lesson{
+ background:white;padding:22px 12px;border-radius:18px;
+ text-align:center;cursor:pointer;
+ border:2px solid transparent;
+ box-shadow:0 3px 10px #e2e2ee;
+}
+.lesson:hover{border-color:#6558d9}
+.lesson .emoji{font-size:34px}
+.lesson h3{margin:10px 0 5px}
+.lesson p{font-size:13px;color:#777}
+button{
+ background:#6558d9;color:white;border:0;
+ border-radius:12px;padding:13px 22px;
+ font-size:16px;cursor:pointer;
+}
+#message{
+ background:white;padding:20px;border-radius:16px;
+ margin-top:20px;display:none;
+}
+footer{text-align:center;padding:25px;color:#888}
+@media(max-width:450px){
+ main{padding:14px}
+ .profile{padding:15px}
+}
+</style>
 </head>
 <body>
-  <h1>Welcome to ViVİ!</h1>
-  <p>Your English learning adventure starts here.</p>
+<header>
+<h1>ViVİ 🌍</h1>
+<p>Your English Adventure Starts Here!</p>
+</header>
+<main>
+<div class="profile">
+<div>
+<strong>Welcome, Learner!</strong>
+<p class="level">LEVEL A1 - Beginner</p>
+</div>
+<div>⭐ <span id="xp">0</span> XP</div>
+</div>
+<h2>Your Progress</h2>
+<div class="progress"><div></div></div>
+<h2>Choose Your Mission</h2>
+<div class="grid">
+<div class="lesson" onclick="openLesson('Vocabulary')">
+<div class="emoji">📚</div>
+<h3>Vocabulary</h3><p>Learn new words</p>
+</div>
+<div class="lesson" onclick="openLesson('Listening')">
+<div class="emoji">🎧</div>
+<h3>Listening</h3><p>Train your ears</p>
+</div>
+<div class="lesson" onclick="openLesson('Speaking')">
+<div class="emoji">🎤</div>
+<h3>Speaking</h3><p>Speak English</p>
+</div>
+<div class="lesson" onclick="openLesson('Grammar')">
+<div class="emoji">✏️</div>
+<h3>Grammar</h3><p>Build sentences</p>
+</div>
+<div class="lesson" onclick="openLesson('Reading')">
+<div class="emoji">📖</div>
+<h3>Reading</h3><p>Read stories</p>
+</div>
+<div class="lesson" onclick="openLesson('Writing')">
+<div class="emoji">⌨️</div>
+<h3>Writing</h3><p>Write in English</p>
+</div>
+</div>
+<div id="message">
+<h2 id="lessonTitle"></h2>
+<p>Welcome to your mission!</p>
+<button onclick="closeLesson()">Back</button>
+</div>
+</main>
+<footer>ViVİ © English Learning Adventure</footer>
+<script>
+function openLesson(name){
+ document.getElementById('message').style.display='block';
+ document.getElementById('lessonTitle').innerText=name;
+ document.getElementById('message').scrollIntoView({behavior:'smooth'});
+}
+function closeLesson(){
+ document.getElementById('message').style.display='none';
+}
+</script>
 </body>
 </html>
