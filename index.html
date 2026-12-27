@@ -215,7 +215,35 @@ function openSection(section){
 
  if(section==="vocabulary"){
   title.textContent="📚 A1 Vocabulary";
-  showCategories();
+ function showCategories(){
+ const content=document.getElementById("content");
+ const groups={};
+
+ words.forEach(word=>{
+  let category=getCategory(word);
+  if(!groups[category])groups[category]=[];
+  groups[category].push(word);
+ });
+
+ let html="<p>Choose a topic to learn its words.</p>";
+
+ Object.keys(groups).forEach(category=>{
+  let completed=learnedCategories.includes(category);
+  html+=`
+   <button class="category" onclick="openCategory('${category}')">
+    <strong>${topicTitles[category]||categoryNames[category]||category}</strong>
+    <small>${groups[category].length} words · ${completed?"✅ Completed":"Start learning →"}</small>
+   </button>`;
+ });
+
+ html+=`
+ <button class="action secondary" onclick="startReviewQuiz()">
+ 🔁 Review mistakes (${missedWords.length})
+ </button>`;
+
+ content.innerHTML=html;
+}
+
  }
 
  if(section==="listening"){
