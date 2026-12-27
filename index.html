@@ -104,6 +104,54 @@ footer{text-align:center;color:#999;padding:22px;font-size:12px}
 <script>
 const words=window.VIVI_WORDS||[];
 
+const topicMap = {
+ "Food":["Water","Food","Eat","Drink"],
+ "Home":["House","Home","Door","Window","Table","Chair","Room","Kitchen","Bed"],
+ "Transport":["Car","Bus","Road","Street"],
+ "Time":["Day","Night","Morning","Evening","Today","Tomorrow","Yesterday","Week","Month","Year","Time","Hour","Minute"],
+ "Adjectives":["Happy","Sad","Good","Bad","Big","Small","Long","Short","New","Old","Young","Beautiful","Easy","Difficult","Fast","Slow","Hot","Cold","Warm","Clean","Dirty"],
+ "Daily Routine":["Sleep","Wake","Walk","Run","Work","Study"],
+ "Shopping":["Buy","Sell","Pay","Find","Use"],
+ "Communication":["Speak","Listen","Read","Write","Watch","Look","See","Hear","Ask","Answer","Help"],
+ "Actions":["Open","Close","Play","Learn","Teach","Go","Come","Give","Take","Make","Do","Have","Want","Need","Like","Love","Know","Think","Understand","Live","Wait","Start","Finish"]
+};
+
+function getCategory(word){
+ if(word.c!=="A1") return word.c||"A1";
+ for(const category in topicMap){
+  if(topicMap[category].includes(word.w)){
+   return category;
+  }
+ }
+ return "Actions";
+}
+
+const topicTitles={
+ Food:"🍎 Food — Qida",
+ Home:"🏠 Home — Ev",
+ Transport:"🚗 Transport — Nəqliyyat",
+ Time:"🕒 Time — Zaman",
+ Adjectives:"🎨 Adjectives — Sifətlər",
+ "Daily Routine":"🌅 Daily Routine — Gündəlik həyat",
+ Shopping:"🛒 Shopping — Alış-veriş",
+ Communication:"💬 Communication — Ünsiyyət",
+ Actions:"⚡ Actions — Hərəkətlər"
+};
+
+let missedWords=JSON.parse(localStorage.getItem("viviMistakes")||"[]");
+
+function saveMistake(word){
+ if(!missedWords.includes(word)){
+  missedWords.push(word);
+  localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+ }
+}
+
+function clearMistake(word){
+ missedWords=missedWords.filter(x=>x!==word);
+ localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+}
+
 let xp=Number(localStorage.getItem("viviXP")||0);
 let done=Number(localStorage.getItem("viviDone")||0);
 let learned=Number(localStorage.getItem("viviLearned")||0);
