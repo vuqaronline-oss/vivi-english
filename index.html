@@ -39,10 +39,13 @@ main{max-width:850px;margin:auto;padding:18px}
 .small{font-size:13px;color:#888}
 input{width:100%;padding:13px;border:2px solid #e7e3f5;border-radius:12px;margin:8px 0;font-size:16px}
 .option{display:block;width:100%;text-align:left;background:#faf9ff;border:2px solid #e9e5f5;border-radius:12px;padding:14px;margin:9px 0;font-size:16px;color:#29264a}
+.option:active{background:#eeeaff}
 #feedback{font-weight:bold;margin:14px 0;line-height:1.5}
 .category{display:block;width:100%;padding:17px;margin:10px 0;border:2px solid #eeeaff;border-radius:15px;background:#faf9ff;text-align:left;color:#37305f;font-size:16px}
 .category strong{color:#5749bd}
 .category small{display:block;color:#888;margin-top:5px}
+.task{padding:12px 0;border-bottom:1px solid #eee}
+.task span{float:right;color:#6558dc;font-weight:bold}
 footer{text-align:center;color:#999;padding:22px;font-size:12px}
 @media(max-width:380px){.hero h2{font-size:19px}.mascot{font-size:48px}}
 </style>
@@ -77,6 +80,13 @@ footer{text-align:center;color:#999;padding:22px;font-size:12px}
   <p class="small" id="progressText">Your learning journey begins today!</p>
  </div>
 
+ <div class="panel">
+  <h3>📅 Daily missions</h3>
+  <div class="task">📚 Learn 5 new words <span>+20 XP</span></div>
+  <div class="task">🎧 Complete a listening task <span>+10 XP</span></div>
+  <div class="task">✏️ Practice grammar <span>+10 XP</span></div>
+ </div>
+
  <h3>🎮 Choose your lesson</h3>
  <div class="menu">
   <button onclick="openSection('vocabulary')"><span class="emoji">📚</span><strong>Vocabulary</strong><small>Words & meanings</small></button>
@@ -104,52 +114,48 @@ footer{text-align:center;color:#999;padding:22px;font-size:12px}
 <script>
 const words=window.VIVI_WORDS||[];
 
-const topicMap = {
+if(!words.length){
+ alert("words.js yüklənmədi! Faylı yoxla.");
+}
+
+const topicMap={
  "Food":["Water","Food","Eat","Drink"],
  "Home":["House","Home","Door","Window","Table","Chair","Room","Kitchen","Bed"],
  "Transport":["Car","Bus","Road","Street"],
  "Time":["Day","Night","Morning","Evening","Today","Tomorrow","Yesterday","Week","Month","Year","Time","Hour","Minute"],
  "Adjectives":["Happy","Sad","Good","Bad","Big","Small","Long","Short","New","Old","Young","Beautiful","Easy","Difficult","Fast","Slow","Hot","Cold","Warm","Clean","Dirty"],
  "Daily Routine":["Sleep","Wake","Walk","Run","Work","Study"],
- "Shopping":["Buy","Sell","Pay","Find","Use"],
- "Communication":["Speak","Listen","Read","Write","Watch","Look","See","Hear","Ask","Answer","Help"],
- "Actions":["Open","Close","Play","Learn","Teach","Go","Come","Give","Take","Make","Do","Have","Want","Need","Like","Love","Know","Think","Understand","Live","Wait","Start","Finish"]
+ "Shopping":["Buy","Sell","Pay"],
+ "Communication":["Speak","Listen","Read","Write","Ask","Answer","Help"],
+ "Actions":["Watch","Look","See","Hear","Open","Close","Play","Learn","Teach","Go","Come","Give","Take","Make","Do","Have","Want","Need","Like","Love","Know","Think","Understand","Use","Live","Wait","Start","Finish","Find"]
+};
+
+const topicTitles={
+ "Food":"🍎 Food — Qida",
+ "Home":"🏠 Home — Ev",
+ "Transport":"🚗 Transport — Nəqliyyat",
+ "Time":"🕒 Time — Zaman",
+ "Adjectives":"🎨 Adjectives — Sifətlər",
+ "Daily Routine":"🌅 Daily Routine — Gündəlik həyat",
+ "Shopping":"🛒 Shopping — Alış-veriş",
+ "Communication":"💬 Communication — Ünsiyyət",
+ "Actions":"⚡ Actions — Hərəkətlər",
+ "Greetings":"👋 Greetings — Salamlaşma",
+ "Basic":"🔤 Basic Words — Əsas sözlər",
+ "People":"👨‍👩‍👧 People — İnsanlar",
+ "Education":"🏫 Education — Təhsil",
+ "Other A1":"📚 Other A1 Words"
 };
 
 function getCategory(word){
- if(word.c!=="A1") return word.c||"A1";
+ if(word.c!=="A1") return word.c||"Other A1";
+
  for(const category in topicMap){
   if(topicMap[category].includes(word.w)){
    return category;
   }
  }
- return "Actions";
-}
-
-const topicTitles={
- Food:"🍎 Food — Qida",
- Home:"🏠 Home — Ev",
- Transport:"🚗 Transport — Nəqliyyat",
- Time:"🕒 Time — Zaman",
- Adjectives:"🎨 Adjectives — Sifətlər",
- "Daily Routine":"🌅 Daily Routine — Gündəlik həyat",
- Shopping:"🛒 Shopping — Alış-veriş",
- Communication:"💬 Communication — Ünsiyyət",
- Actions:"⚡ Actions — Hərəkətlər"
-};
-
-let missedWords=JSON.parse(localStorage.getItem("viviMistakes")||"[]");
-
-function saveMistake(word){
- if(!missedWords.includes(word)){
-  missedWords.push(word);
-  localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
- }
-}
-
-function clearMistake(word){
- missedWords=missedWords.filter(x=>x!==word);
- localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+ return "Other A1";
 }
 
 let xp=Number(localStorage.getItem("viviXP")||0);
@@ -158,23 +164,14 @@ let learned=Number(localStorage.getItem("viviLearned")||0);
 let currentCategory="";
 let currentWords=[];
 let learnedCategories=JSON.parse(localStorage.getItem("viviCategories")||"[]");
-
-const categoryNames={
- Greetings:"👋 Greetings — Salamlaşma",
- Basic:"🔤 Basic Words — Əsas sözlər",
- People:"👨‍👩‍👧 People — İnsanlar",
- Education:"🏫 Education — Təhsil",
- A1:"📚 A1 Words — Digər sözlər"
-};
+let missedWords=JSON.parse(localStorage.getItem("viviMistakes")||"[]");
 
 function updateStats(){
  document.getElementById("xp").textContent=xp;
  document.getElementById("done").textContent=done;
  document.getElementById("learned").textContent=learned;
- document.getElementById("progressBar").style.width=
- Math.min(100,done*10)+"%";
- document.getElementById("progressText").textContent=
- done+" lessons completed. Keep going!";
+ document.getElementById("progressBar").style.width=Math.min(100,done*10)+"%";
+ document.getElementById("progressText").textContent=done+" lessons completed. Keep going!";
 }
 
 function addXP(n){
@@ -191,8 +188,8 @@ function finishLesson(){
 
 function speak(text){
  if(!("speechSynthesis" in window)){
- alert("Audio is not supported.");
- return;
+  alert("Audio is not supported.");
+  return;
  }
  speechSynthesis.cancel();
  let msg=new SpeechSynthesisUtterance(text);
@@ -215,35 +212,7 @@ function openSection(section){
 
  if(section==="vocabulary"){
   title.textContent="📚 A1 Vocabulary";
- function showCategories(){
- const content=document.getElementById("content");
- const groups={};
-
- words.forEach(word=>{
-  let category=getCategory(word);
-  if(!groups[category])groups[category]=[];
-  groups[category].push(word);
- });
-
- let html="<p>Choose a topic to learn its words.</p>";
-
- Object.keys(groups).forEach(category=>{
-  let completed=learnedCategories.includes(category);
-  html+=`
-   <button class="category" onclick="openCategory('${category}')">
-    <strong>${topicTitles[category]||categoryNames[category]||category}</strong>
-    <small>${groups[category].length} words · ${completed?"✅ Completed":"Start learning →"}</small>
-   </button>`;
- });
-
- html+=`
- <button class="action secondary" onclick="startReviewQuiz()">
- 🔁 Review mistakes (${missedWords.length})
- </button>`;
-
- content.innerHTML=html;
-}
-
+  showCategories();
  }
 
  if(section==="listening"){
@@ -254,7 +223,7 @@ function openSection(section){
 
  if(section==="speaking"){
   title.textContent="🗣️ Speaking";
-  content.innerHTML='<p>Listen and repeat:</p><h3>My name is Vugar.</h3><button class="action" onclick="speak(\'My name is Vugar.\')">🔊 Listen</button><p>Write the sentence you said:</p><input id="speakInput" placeholder="My name is..."><button class="action" onclick="checkSpeaking()">Check answer</button>';
+  content.innerHTML='<p>Listen and repeat:</p><h3>My name is Vugar.</h3><button class="action" onclick="speak(\'My name is Vugar.\')">🔊 Listen</button><p>Write the sentence you said:</p><input id="speakInput" placeholder="My name is..."><button class="action" onclick="checkSpeaking()">Check answer</button><p class="small">Voice recognition will be added later.</p>';
  }
 
  if(section==="grammar"){
@@ -280,7 +249,7 @@ function showCategories(){
  const groups={};
 
  words.forEach(word=>{
-  let category=word.c||"A1";
+  let category=getCategory(word);
   if(!groups[category])groups[category]=[];
   groups[category].push(word);
  });
@@ -291,25 +260,30 @@ function showCategories(){
   let completed=learnedCategories.includes(category);
   html+=`
    <button class="category" onclick="openCategory('${category}')">
-    <strong>${categoryNames[category]||category}</strong>
+    <strong>${topicTitles[category]||category}</strong>
     <small>${groups[category].length} words · ${completed?"✅ Completed":"Start learning →"}</small>
    </button>`;
  });
+
+ html+=`
+ <button class="action secondary" onclick="startReviewQuiz()">
+ 🔁 Review mistakes (${missedWords.length})
+ </button>`;
 
  content.innerHTML=html;
 }
 
 function openCategory(category){
  currentCategory=category;
- currentWords=words.filter(x=>(x.c||"A1")===category);
+ currentWords=words.filter(x=>getCategory(x)===category);
 
  const content=document.getElementById("content");
  document.getElementById("sectionTitle").textContent=
- categoryNames[category]||category;
+ topicTitles[category]||category;
 
  content.innerHTML=`
  <button class="action secondary" onclick="showCategories()">← Topics</button>
- <p>${currentWords.length} words in this lesson. Learn all the words.</p>
+ <p>${currentWords.length} words in this lesson.</p>
  <div id="wordList"></div>
  <button class="action" onclick="learnWords()">I learned these words!</button>
  <button class="action secondary" onclick="startQuiz()">Start full test</button>
@@ -330,6 +304,7 @@ function renderWords(list){
 
 function learnWords(){
  let count=currentWords.length;
+
  if(!learnedCategories.includes(currentCategory)){
   learnedCategories.push(currentCategory);
   localStorage.setItem("viviCategories",JSON.stringify(learnedCategories));
@@ -338,13 +313,43 @@ function learnWords(){
   addXP(20);
   finishLesson();
  }
+
  document.getElementById("feedback").textContent=
  "Great work! You reviewed "+count+" words. +20 XP";
  updateStats();
 }
 
+function saveMistake(word){
+ if(!missedWords.includes(word)){
+  missedWords.push(word);
+  localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+ }
+}
+
+function clearMistake(word){
+ missedWords=missedWords.filter(x=>x!==word);
+ localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+}
+
 function startQuiz(){
- let quiz=[...currentWords].sort(()=>Math.random()-.5);
+ runQuiz([...currentWords],"topic");
+}
+
+function startReviewQuiz(){
+ let review=words.filter(x=>missedWords.includes(x.w));
+
+ if(review.length===0){
+  document.getElementById("feedback").textContent="Great! No mistakes to review.";
+  return;
+ }
+
+ document.getElementById("sectionTitle").textContent="🔁 Review mistakes";
+ runQuiz(review,"review");
+}
+
+function runQuiz(quiz,mode){
+ quiz.sort(()=>Math.random()-.5);
+
  let index=0,score=0;
  const content=document.getElementById("content");
 
@@ -353,49 +358,72 @@ function startQuiz(){
    content.innerHTML=`
    <h3>Test completed!</h3>
    <p>Your score: ${score}/${quiz.length}</p>
-   <p>${score===quiz.length?"Excellent work!":"Good effort! Keep practising."}</p>
+   <p>Correct answers: ${score}</p>
+   <p>Needs more practice: ${quiz.length-score}</p>
    <button class="action" onclick="showCategories()">Back to topics</button>`;
+
    addXP(score*2);
    finishLesson();
    return;
   }
 
   const item=quiz[index];
-  content.innerHTML=`
-  <p>Question ${index+1} of ${quiz.length}</p>
-  <div class="progress"><div style="width:${index/quiz.length*100}%"></div></div>
-  <h3>${item.w}</h3>
-  <p>Choose the correct meaning:</p>`;
+  const category=getCategory(item);
 
-  let choices=[item.m];
-  while(choices.length<4){
-   let random=words[Math.floor(Math.random()*words.length)].m;
-   if(!choices.includes(random))choices.push(random);
+  let pool=words.filter(x=>getCategory(x)===category);
+  let choices=[item];
+
+  pool.sort(()=>Math.random()-.5);
+
+  for(let word of pool){
+   if(choices.length>=4)break;
+   if(word.w!==item.w &&
+      !choices.some(x=>x.m===word.m)){
+    choices.push(word);
+   }
   }
 
   choices.sort(()=>Math.random()-.5);
 
-  choices.forEach(c=>{
+  content.innerHTML=`
+  <p>Question ${index+1} of ${quiz.length}</p>
+  <div class="progress">
+   <div style="width:${index/quiz.length*100}%"></div>
+  </div>
+  <h3>${item.w}</h3>
+  <p>Choose the correct meaning:</p>`;
+
+  choices.forEach(choice=>{
    let b=document.createElement("button");
    b.className="option";
-   b.textContent=c;
+   b.textContent=choice.m;
+
    b.onclick=()=>{
-    if(c===item.m)score++;
+    if(choice.w===item.w){
+     score++;
+     clearMistake(item.w);
+    }else{
+     saveMistake(item.w);
+    }
     index++;
     next();
    };
+
    content.appendChild(b);
   });
  }
+
  next();
 }
 
 function showOptions(options,correct){
  const box=document.createElement("div");
+
  options.forEach((option,i)=>{
   const b=document.createElement("button");
   b.className="option";
   b.textContent=option;
+
   b.onclick=()=>{
    if(i===correct){
     document.getElementById("feedback").textContent="Correct! Well done! +10 XP";
@@ -405,16 +433,20 @@ function showOptions(options,correct){
     document.getElementById("feedback").textContent="Not quite. Try again!";
    }
   };
+
   box.appendChild(b);
  });
+
  document.getElementById("content").appendChild(box);
 }
 
 function checkSpeaking(){
  let a=document.getElementById("speakInput").value.trim().toLowerCase().replace(/[.!?]/g,"");
+
  if(a==="my name is vugar"){
   document.getElementById("feedback").textContent="Correct! +10 XP";
-  addXP(10);finishLesson();
+  addXP(10);
+  finishLesson();
  }else{
   document.getElementById("feedback").textContent="Try again: My name is Vugar.";
  }
@@ -422,9 +454,11 @@ function checkSpeaking(){
 
 function checkWriting(){
  let a=document.getElementById("writingInput").value.trim().toLowerCase().replace(/[.!?]/g,"");
+
  if(a==="i am learning english"){
   document.getElementById("feedback").textContent="Excellent! +10 XP";
-  addXP(10);finishLesson();
+  addXP(10);
+  finishLesson();
  }else{
   document.getElementById("feedback").textContent="Try again: I am learning English.";
  }
