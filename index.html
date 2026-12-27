@@ -68,6 +68,7 @@ footer{text-align:center;color:#999;padding:22px;font-size:12px}
 
 <main>
 <section id="home">
+
  <div class="stats">
   <div class="stat"><b id="xp">0</b><span>⭐ Total XP</span></div>
   <div class="stat"><b id="learned">0</b><span>📚 Words learned</span></div>
@@ -77,13 +78,19 @@ footer{text-align:center;color:#999;padding:22px;font-size:12px}
  <div class="panel">
   <h3>🚀 Your A1 journey</h3>
   <div class="progress"><div id="progressBar"></div></div>
-  <p class="small" id="progressText">Your learning journey begins today!</p>
+  <p class="small" id="progressText"></p>
+ </div>
+
+ <div class="panel">
+  <h3>🧠 Smart Review</h3>
+  <p id="reviewInfo">Your review system is ready.</p>
+  <button class="action" onclick="startDueReview()">🔁 Review words</button>
  </div>
 
  <div class="panel">
   <h3>📅 Daily missions</h3>
-  <div class="task">📚 Learn 5 new words <span>+20 XP</span></div>
-  <div class="task">🎧 Complete a listening task <span>+10 XP</span></div>
+  <div class="task">📚 Learn new words <span>+20 XP</span></div>
+  <div class="task">🎧 Complete listening <span>+10 XP</span></div>
   <div class="task">✏️ Practice grammar <span>+10 XP</span></div>
  </div>
 
@@ -131,6 +138,10 @@ const topicMap={
 };
 
 const topicTitles={
+ "Greetings":"👋 Greetings — Salamlaşma",
+ "Basic":"🔤 Basic Words — Əsas sözlər",
+ "People":"👨‍👩‍👧 People — İnsanlar",
+ "Education":"🏫 Education — Təhsil",
  "Food":"🍎 Food — Qida",
  "Home":"🏠 Home — Ev",
  "Transport":"🚗 Transport — Nəqliyyat",
@@ -140,38 +151,65 @@ const topicTitles={
  "Shopping":"🛒 Shopping — Alış-veriş",
  "Communication":"💬 Communication — Ünsiyyət",
  "Actions":"⚡ Actions — Hərəkətlər",
- "Greetings":"👋 Greetings — Salamlaşma",
- "Basic":"🔤 Basic Words — Əsas sözlər",
- "People":"👨‍👩‍👧 People — İnsanlar",
- "Education":"🏫 Education — Təhsil",
  "Other A1":"📚 Other A1 Words"
 };
 
 function getCategory(word){
- if(word.c!=="A1") return word.c||"Other A1";
-
+ if(word.c!=="A1")return word.c||"Other A1";
  for(const category in topicMap){
-  if(topicMap[category].includes(word.w)){
-   return category;
-  }
+  if(topicMap[category].includes(word.w))return category;
  }
  return "Other A1";
 }
 
 let xp=Number(localStorage.getItem("viviXP")||0);
 let done=Number(localStorage.getItem("viviDone")||0);
-let learned=Number(localStorage.getItem("viviLearned")||0);
+
+let wordProgress=JSON.parse(localStorage.getItem("viviWordProgress")||"{}");
+
 let currentCategory="";
 let currentWords=[];
-let learnedCategories=JSON.parse(localStorage.getItem("viviCategories")||"[]");
-let missedWords=JSON.parse(localStorage.getItem("viviMistakes")||"[]");
+let quizResults={};
+
+const DAY=24*60*60*1000;
+
+function saveProgress(){
+ localStorage.setItem("viviWordProgress",JSON.stringify(wordProgress));
+}
+
+function getProgress(word){
+ if(!wordProgress[word]){
+  wordProgress[word]={
+   correct:0,
+   wrong:0,
+   due:0,
+   last:0
+  };
+ }
+ return wordProgress[word];
+}
 
 function updateStats(){
+ const learned=words.filter(w=>{
+  return getProgress(w.w).correct>0;
+ }).length;
+
+ const due=getDueWords().length;
+
  document.getElementById("xp").textContent=xp;
  document.getElementById("done").textContent=done;
  document.getElementById("learned").textContent=learned;
- document.getElementById("progressBar").style.width=Math.min(100,done*10)+"%";
- document.getElementById("progressText").textContent=done+" lessons completed. Keep going!";
+
+ document.getElementById("progressBar").style.width=
+  Math.min(100,learned/Math.max(words.length,1)*100)+"%";
+
+ document.getElementById("progressText").textContent=
+  learned+" of "+words.length+" words learned.";
+
+ document.getElementById("reviewInfo").textContent=
+  due>0
+  ?due+" words are ready for review."
+  :"No words are due for review. Great work!";
 }
 
 function addXP(n){
@@ -201,12 +239,14 @@ function speak(text){
 function goHome(){
  document.getElementById("home").classList.remove("hidden");
  document.getElementById("lesson").classList.add("hidden");
+ updateStats();
 }
 
 function openSection(section){
  document.getElementById("home").classList.add("hidden");
  document.getElementById("lesson").classList.remove("hidden");
  document.getElementById("feedback").textContent="";
+
  const title=document.getElementById("sectionTitle");
  const content=document.getElementById("content");
 
@@ -257,18 +297,15 @@ function showCategories(){
  let html="<p>Choose a topic to learn its words.</p>";
 
  Object.keys(groups).forEach(category=>{
-  let completed=learnedCategories.includes(category);
-  html+=`
-   <button class="category" onclick="openCategory('${category}')">
-    <strong>${topicTitles[category]||category}</strong>
-    <small>${groups[category].length} words · ${completed?"✅ Completed":"Start learning →"}</small>
-   </button>`;
- });
+  const list=groups[category];
+  const completed=list.filter(w=>getProgress(w.w).correct>0).length;
 
- html+=`
- <button class="action secondary" onclick="startReviewQuiz()">
- 🔁 Review mistakes (${missedWords.length})
- </button>`;
+  html+=`
+  <button class="category" onclick="openCategory('${category}')">
+   <strong>${topicTitles[category]||category}</strong>
+   <small>${list.length} words · ${completed} learned · Start learning →</small>
+  </button>`;
+ });
 
  content.innerHTML=html;
 }
@@ -285,85 +322,106 @@ function openCategory(category){
  <button class="action secondary" onclick="showCategories()">← Topics</button>
  <p>${currentWords.length} words in this lesson.</p>
  <div id="wordList"></div>
- <button class="action" onclick="learnWords()">I learned these words!</button>
- <button class="action secondary" onclick="startQuiz()">Start full test</button>
+ <button class="action" onclick="startQuiz()">Start lesson test</button>
  `;
 
  renderWords(currentWords);
 }
 
 function renderWords(list){
- document.getElementById("wordList").innerHTML=list.map(x=>`
- <div class="word">
- <strong>${x.w}</strong>
- <button onclick="speak(${JSON.stringify(x.w)})">🔊</button>
- <br>${x.p} — ${x.m}
- <br><span class="small">${x.e}</span>
- </div>`).join("");
+ document.getElementById("wordList").innerHTML=list.map(x=>{
+  const p=getProgress(x.w);
+  const status=p.correct===0?"New word":p.due>Date.now()?"Learning":"Review due";
+
+  return `
+  <div class="word">
+   <strong>${x.w}</strong>
+   <button onclick="speak(${JSON.stringify(x.w)})">🔊</button>
+   <br>${x.p} — ${x.m}
+   <br><span class="small">${x.e}</span>
+   <br><span class="small">📌 ${status}</span>
+  </div>`;
+ }).join("");
 }
 
-function learnWords(){
- let count=currentWords.length;
+// Spaced repetition schedule
 
- if(!learnedCategories.includes(currentCategory)){
-  learnedCategories.push(currentCategory);
-  localStorage.setItem("viviCategories",JSON.stringify(learnedCategories));
-  learned=Math.min(words.length,learned+count);
-  localStorage.setItem("viviLearned",learned);
-  addXP(20);
-  finishLesson();
+function recordAnswer(word,isCorrect){
+ const p=getProgress(word);
+ const now=Date.now();
+
+ p.last=now;
+
+ if(isCorrect){
+  p.correct++;
+  const intervals=[1,3,7,14,30,60];
+  const index=Math.min(p.correct-1,intervals.length-1);
+  p.due=now+intervals[index]*DAY;
+ }else{
+  p.wrong++;
+  p.correct=0;
+  p.due=now+10*60*1000;
  }
 
- document.getElementById("feedback").textContent=
- "Great work! You reviewed "+count+" words. +20 XP";
- updateStats();
+ saveProgress();
 }
 
-function saveMistake(word){
- if(!missedWords.includes(word)){
-  missedWords.push(word);
-  localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
- }
-}
+function getDueWords(){
+ const now=Date.now();
 
-function clearMistake(word){
- missedWords=missedWords.filter(x=>x!==word);
- localStorage.setItem("viviMistakes",JSON.stringify(missedWords));
+ return words.filter(w=>{
+  const p=getProgress(w.w);
+  return p.due>0 && p.due<=now;
+ });
 }
 
 function startQuiz(){
+ if(!currentWords.length)return;
  runQuiz([...currentWords],"topic");
 }
 
-function startReviewQuiz(){
- let review=words.filter(x=>missedWords.includes(x.w));
+function startDueReview(){
+ const due=getDueWords();
 
- if(review.length===0){
-  document.getElementById("feedback").textContent="Great! No mistakes to review.";
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("lesson").classList.remove("hidden");
+ document.getElementById("feedback").textContent="";
+
+ document.getElementById("sectionTitle").textContent="🔁 Smart Review";
+
+ if(due.length===0){
+  document.getElementById("content").innerHTML=
+  "<h3>All caught up!</h3><p>No words are due right now. Come back later.</p><button class='action' onclick='goHome()'>Home</button>";
   return;
  }
 
- document.getElementById("sectionTitle").textContent="🔁 Review mistakes";
- runQuiz(review,"review");
+ runQuiz(due,"review");
 }
 
 function runQuiz(quiz,mode){
  quiz.sort(()=>Math.random()-.5);
 
- let index=0,score=0;
+ let index=0;
+ let score=0;
+
  const content=document.getElementById("content");
+ const feedback=document.getElementById("feedback");
 
  function next(){
   if(index>=quiz.length){
+   const total=quiz.length;
+
    content.innerHTML=`
-   <h3>Test completed!</h3>
-   <p>Your score: ${score}/${quiz.length}</p>
+   <h3>Test completed! 🎉</h3>
+   <p>Your score: ${score}/${total}</p>
    <p>Correct answers: ${score}</p>
-   <p>Needs more practice: ${quiz.length-score}</p>
-   <button class="action" onclick="showCategories()">Back to topics</button>`;
+   <p>Incorrect answers: ${total-score}</p>
+   <button class="action" onclick="showCategories()">Back to topics</button>
+   <button class="action secondary" onclick="goHome()">Home</button>`;
 
    addXP(score*2);
    finishLesson();
+   saveProgress();
    return;
   }
 
@@ -375,11 +433,22 @@ function runQuiz(quiz,mode){
 
   pool.sort(()=>Math.random()-.5);
 
-  for(let word of pool){
+  for(const w of pool){
    if(choices.length>=4)break;
-   if(word.w!==item.w &&
-      !choices.some(x=>x.m===word.m)){
-    choices.push(word);
+   if(w.w!==item.w&&!choices.some(x=>x.m===w.m)){
+    choices.push(w);
+   }
+  }
+
+  // If the topic has too few words, add other A1 words.
+  if(choices.length<4){
+   let extra=[...words].sort(()=>Math.random()-.5);
+
+   for(const w of extra){
+    if(choices.length>=4)break;
+    if(w.w!==item.w&&!choices.some(x=>x.m===w.m)){
+     choices.push(w);
+    }
    }
   }
 
@@ -387,11 +456,12 @@ function runQuiz(quiz,mode){
 
   content.innerHTML=`
   <p>Question ${index+1} of ${quiz.length}</p>
-  <div class="progress">
-   <div style="width:${index/quiz.length*100}%"></div>
-  </div>
+  <div class="progress"><div style="width:${index/quiz.length*100}%"></div></div>
   <h3>${item.w}</h3>
+  <button class="action secondary" onclick="speak(${JSON.stringify(item.w)})">🔊 Listen</button>
   <p>Choose the correct meaning:</p>`;
+
+  feedback.textContent="";
 
   choices.forEach(choice=>{
    let b=document.createElement("button");
@@ -399,14 +469,21 @@ function runQuiz(quiz,mode){
    b.textContent=choice.m;
 
    b.onclick=()=>{
-    if(choice.w===item.w){
+    const correct=choice.w===item.w;
+
+    recordAnswer(item.w,correct);
+
+    if(correct){
      score++;
-     clearMistake(item.w);
+     feedback.textContent="Correct! Well done! ✓";
     }else{
-     saveMistake(item.w);
+     feedback.textContent="Incorrect. Correct answer: "+item.m;
     }
+
     index++;
-    next();
+    updateStats();
+
+    setTimeout(next,650);
    };
 
    content.appendChild(b);
